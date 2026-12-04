@@ -290,6 +290,7 @@ function rainChartSvg(hours) {
   const area = `${line} L${x(n - 1).toFixed(1)},${(top + plotH).toFixed(1)} L${x(0).toFixed(1)},${(top + plotH).toFixed(1)} Z`;
   const labelIdx = new Set([0, n - 1]);
   for (let i = 0; i < n; i += 3) labelIdx.add(i);
+  if (n > 3) labelIdx.delete(n - 2); // keep the final hour's label from colliding with its neighbor
   const summary = hours.map((h) => `${hourLabel(h.time)} ${Math.round(h.chance)}%`).join(", ");
   const grid = [0, 20, 40, 60, 80, 100].map((g) => `
     <line x1="${left}" x2="${left + plotW}" y1="${y(g)}" y2="${y(g)}" stroke="var(--border)" stroke-width="${g === 0 ? 1.4 : 1}" ${g === 0 ? "" : 'stroke-dasharray="3 4"'} />
