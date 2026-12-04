@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lake Lanier Fishing Tracker</title>
+<meta name="description" content="Lake Lanier conditions, a scored 7-day fishing outlook, what's biting, launches and shore spots, bait shops, and Georgia license links — for kayak and shore fishing.">
+<link rel="icon" href="assets/icon.webp">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <p class="eyebrow">Lake Lanier · Georgia</p>
+    <h1>Lake Lanier<br>Fishing Tracker</h1>
+    <p class="tagline">Conditions, outlook, and what's biting — for kayak &amp; shore fishing</p>
+    <p class="updated-pill" aria-live="polite"><span class="dot busy" id="updated-dot" aria-hidden="true"></span><span id="updated-text">Loading the latest reports…</span></p>
+    <nav class="jump" aria-label="Jump to section">
+      <button type="button" class="btn pill-btn" data-jump="outlook">7-day outlook</button>
+      <button type="button" class="btn pill-btn" data-jump="biting">What's biting</button>
+      <button type="button" class="btn pill-btn" data-jump="spots">Launches &amp; shore spots</button>
+      <button type="button" class="btn pill-btn" data-jump="shops">Bait &amp; tackle shops</button>
+      <button type="button" class="btn pill-btn" data-jump="license">Fishing license</button>
+      <button type="button" class="btn btn-accent pill-btn" id="refresh-btn">↻ Refresh</button>
+    </nav>
+    <p id="refresh-error" class="error-note" hidden>Refresh failed — check your connection and try again.</p>
+  </header>
+
+  <main>
+    <div id="weather-loading" class="load-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Pulling the latest weather and fishing reports…</p>
+    </div>
+    <div id="weather-failed" class="card fail-box" hidden>
+      <p>Couldn't load the live weather this time. The launches, shops, and report sections below still work.</p>
+      <button type="button" class="btn btn-accent pill-btn" id="retry-btn" style="margin-top:16px;padding:10px 20px">Try again</button>
+    </div>
+
+    <div id="conditions"></div>
+
+    <section id="outlook" class="block" aria-label="7-day fishing outlook" hidden>
+      <div class="section-heading">
+        <div class="row"><span class="tick" aria-hidden="true"></span><h2>7-day fishing outlook</h2><span class="rule" aria-hidden="true"></span></div>
+        <p class="sub">Scored for kayak and shore fishing — wind, gusts, rain chance, and temperature. Tap a day's rain chance for its hourly graph.</p>
+      </div>
+      <div id="best-banner"></div>
+      <div id="day-cards"></div>
+    </section>
+
+    <section id="biting" class="block" aria-label="What's biting">
+      <div class="section-heading">
+        <div class="row"><span class="tick" aria-hidden="true"></span><h2>What's biting</h2><span class="rule" aria-hidden="true"></span></div>
+        <p class="sub">From the latest reports — tap any bait to see a photo of it.</p>
+      </div>
+      <p class="snapshot-note" id="snapshot-note"></p>
+      <div id="biting-filters" class="filter-row" role="group" aria-label="Filter by species"></div>
+      <div id="species-cards"></div>
+      <div id="sources"></div>
+    </section>
+
+    <section id="spots" class="block" aria-label="Launches and shore spots">
+      <div class="section-heading">
+        <div class="row"><span class="tick" aria-hidden="true"></span><h2>Launches &amp; shore spots</h2><span class="rule" aria-hidden="true"></span></div>
+        <p class="sub">Every public ramp counts as a kayak launch — tap a spot to find it on the map. Marina ramps are private and listed separately.</p>
+      </div>
+      <div id="spots-filters" class="filter-row" role="group" aria-label="Filter spots"></div>
+      <p class="count-line" id="spots-count" aria-live="polite"></p>
+      <div class="map-box" id="spots-map-box"></div>
+      <p class="fee-note"><span aria-hidden="true">ⓘ</span><span>Fees are the last posted amounts — several parks changed fees recently, so confirm the fee before you go.</span></p>
+      <div class="list-top" id="spots-list-top"></div>
+      <div id="spots-list-wrap"></div>
+    </section>
+
+    <section id="shops" class="block" aria-label="Bait and tackle shops">
+      <div class="section-heading">
+        <div class="row"><span class="tick" aria-hidden="true"></span><h2>Bait &amp; tackle shops</h2><span class="rule" aria-hidden="true"></span></div>
+        <p class="sub">Hours and live-bait stock change — call ahead if you're counting on herring or minnows.</p>
+      </div>
+      <div id="shops-filters" class="filter-row" role="group" aria-label="Filter shops"></div>
+      <div class="map-box" id="shops-map-box"></div>
+      <div class="list-top" id="shops-list-top"></div>
+      <div id="shops-list-wrap"></div>
+    </section>
+
+    <section id="license" class="block" aria-label="Georgia fishing license">
+      <div class="section-heading">
+        <div class="row"><span class="tick" aria-hidden="true"></span><h2>Georgia fishing license</h2><span class="rule" aria-hidden="true"></span></div>
+      </div>
+      <div class="card license-card">
+        <div class="license-status" id="license-status"></div>
+        <form class="license-form" id="license-form">
+          <div>
+            <label for="license-expiry">License expiration date</label>
+            <input id="license-expiry" type="date">
+          </div>
+          <div>
+            <label for="license-note">Note (license type, etc.)</label>
+            <input id="license-note" type="text" maxlength="200" placeholder="e.g. Resident fishing, annual">
+          </div>
+          <div class="save-row">
+            <button type="submit" class="btn btn-accent pill-btn" style="padding:10px 20px">Save license info</button>
+            <span class="saved-msg" id="license-saved" hidden>Saved.</span>
+          </div>
+        </form>
+        <div class="license-links">
+          <p style="margin:0"><a href="https://www.gooutdoorsgeorgia.com" target="_blank" rel="noopener">Go Outdoors Georgia</a> <span class="dim">— official license site of the Georgia DNR, Wildlife Resources Division</span></p>
+          <p style="margin:0"><a href="https://georgia.gov/renew-or-replace-fishing-or-hunting-license" target="_blank" rel="noopener">Renew or replace a license on Georgia.gov</a></p>
+        </div>
+        <p class="local-note">Your date and note are saved only in this browser on this device — nothing is sent anywhere.</p>
+      </div>
+    </section>
+
+    <footer class="site">
+      <p style="margin:0">Lake Lanier · Buford to Gainesville — good luck out there</p>
+      <p style="margin:6px 0 0">Weather from Open-Meteo (rain chance from the US GFS model, sunrise–sunset hours) · River gauge: USGS below Buford Dam · Map data © OpenStreetMap contributors · Static mirror of the Lake Lanier Fishing Tracker — fishing reports as of Dec 4, 2026</p>
+    </footer>
+  </main>
+</div>
+
+<button type="button" class="back-top" id="back-top" aria-label="Back to top" hidden>↑</button>
+<div id="popup-root"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
