@@ -11,6 +11,8 @@ A static mirror of the Lake Lanier Fishing Tracker, published with GitHub Pages.
 - **Bait & tackle shops** — 5 shops with hours, phone numbers, and directions.
 - **Georgia fishing license** — links to Go Outdoors Georgia and the Georgia.gov renewal page. Your expiration date and note are saved only in your own browser (localStorage) — nothing is sent anywhere.
 
+- **Dark/light mode** — a toggle at the top of the page. It follows your device setting until you pick one, then remembers your choice.
+
 Report-sourced content (species, lake conditions) is a dated snapshot and is labeled with its as-of date on the page; weather and the river gauge stay live.
 
 Map data © OpenStreetMap contributors. Bait photos are from Wikimedia Commons and are credited in each popup.

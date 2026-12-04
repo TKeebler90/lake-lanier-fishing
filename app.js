@@ -158,8 +158,8 @@ function scoreDay(input) {
 
 function scoreColor(score) {
   if (score >= 65) return "var(--good)";
-  if (score >= 50) return "#a87b0a";
-  if (score >= 35) return "#c96a1e";
+  if (score >= 50) return "var(--fair)";
+  if (score >= 35) return "var(--poor)";
   return "var(--danger)";
 }
 
@@ -912,6 +912,41 @@ async function loadWeather(firstLoad) {
   }
 }
 
+/* ---------- Theme (dark/light toggle) ---------- */
+
+const THEME_KEY = "lanier-theme";
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const meta = $("theme-color-meta");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#0b1210" : "#f3f1eb");
+  const btn = $("theme-toggle");
+  if (btn) {
+    const dark = theme === "dark";
+    btn.textContent = dark ? "☀️" : "🌙";
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    btn.title = dark ? "Light mode" : "Dark mode";
+  }
+}
+
+function initTheme() {
+  const btn = $("theme-toggle");
+  if (!btn) return;
+  applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+  btn.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* private mode: theme still applies for this visit */ }
+  });
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onSystemChange = (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (err) { /* ignore */ }
+    if (saved !== "dark" && saved !== "light") applyTheme(e.matches ? "dark" : "light");
+  };
+  if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+}
+
 /* ---------- Page wiring ---------- */
 
 function initNav() {
@@ -936,6 +971,7 @@ function initBackTop() {
   });
 }
 
+initTheme();
 renderBiting();
 initLists();
 initLicense();

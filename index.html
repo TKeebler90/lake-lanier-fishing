@@ -6,13 +6,18 @@
 <title>Lake Lanier Fishing Tracker</title>
 <meta name="description" content="Lake Lanier conditions, a scored 7-day fishing outlook, what's biting, launches and shore spots, bait shops, and Georgia license links — for kayak and shore fishing.">
 <link rel="icon" href="assets/icon.webp">
+<meta name="theme-color" id="theme-color-meta" content="#f3f1eb">
+<script>try{var t=localStorage.getItem("lanier-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="wrap">
   <header class="site">
-    <p class="eyebrow">Lake Lanier · Georgia</p>
+    <div class="header-top">
+      <p class="eyebrow">Lake Lanier · Georgia</p>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Dark mode">🌙</button>
+    </div>
     <h1>Lake Lanier<br>Fishing Tracker</h1>
     <p class="tagline">Conditions, outlook, and what's biting — for kayak &amp; shore fishing</p>
     <p class="updated-pill" aria-live="polite"><span class="dot busy" id="updated-dot" aria-hidden="true"></span><span id="updated-text">Loading the latest reports…</span></p>
